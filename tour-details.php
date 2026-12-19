@@ -1,0 +1,4 @@
+<?php require 'common.php'; $rows=records('Tours'); $tour=null; $id=$_GET['id']??''; // Match only an existing record; no user input enters SQL.
+foreach($rows??[] as $r) if(is_string($id)&&$id!==''&&field($r,['tour_id','id'],'')===$id) {$tour=$r;break;}
+if(!$tour) http_response_code($rows===null?503:404); startPage('Tour details'); ?>
+<?php if(!$tour): ?><h1>Tour unavailable</h1><a href="tours.php">Return to tours</a><?php else: ?><h1><?=h(tourName($tour))?></h1><section class="info-card"><dl><?php foreach($tour as $k=>$v): ?><div><dt><?=h(ucwords(str_replace('_',' ',$k)))?></dt><dd><?=h($v)?></dd></div><?php endforeach; ?></dl></section><a class="button" href="application.php?tour=<?=urlencode($id)?>">Apply / Book</a><?php endif; endPage(); ?>

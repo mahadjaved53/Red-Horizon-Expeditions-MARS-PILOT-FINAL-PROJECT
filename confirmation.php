@@ -1,0 +1,10 @@
+<?php session_start(); require 'common.php'; if($_SERVER['REQUEST_METHOD']!=='POST'){header('Location: application.php');exit;} // Validate again on the server, even if browser validation is bypassed.
+function posted($key){return is_string($_POST[$key]??null)?trim($_POST[$key]):'';} $errors=[]; $rows=records('Tours'); $selected=null; foreach($rows??[] as $r) if(field($r,['tour_id','id'],'')===posted('tour')&&posted('tour')!=='') $selected=$r;
+if(!isset($_SESSION['booking_token'])||!hash_equals($_SESSION['booking_token'],posted('token'))) $errors[]='Session expired.';
+foreach(['name','phone','country'] as $k) if(posted($k)===''||strlen(posted($k))>120) $errors[]='Invalid '.$k.'.';
+if(!filter_var(posted('email'),FILTER_VALIDATE_EMAIL)||strlen(posted('email'))>120) $errors[]='Invalid email.';
+if(!$selected) $errors[]='Select an available tour.';
+if(!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/',posted('month'))||posted('month')<date('Y-m')) $errors[]='Choose a valid future or current month.';
+if(!filter_var(posted('travellers'),FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>10]])) $errors[]='Choose 1–10 travellers.';
+if(posted('agree')!=='on'||strlen(posted('message'))>500) $errors[]='Check acknowledgement and message length.';
+if($errors) http_response_code(422); startPage('Confirmation'); if($errors): ?><h1>Check your request</h1><ul><?php foreach($errors as $e): ?><li><?=h($e)?></li><?php endforeach; ?></ul><a class="button" href="application.php">Return to form</a><?php else: unset($_SESSION['booking_token']); $reference=strtoupper(bin2hex(random_bytes(5))); ?><h1>Request <span>confirmed.</span></h1><section class="info-card"><p>Thank you, <?=h(posted('name'))?>.</p><p>Reference: <?=h($reference)?></p><p>Tour: <?=h(tourName($selected))?></p><p>Month: <?=h(posted('month'))?> · Travellers: <?=h(posted('travellers'))?></p><p>This demonstration validates and displays your request; it does not store it or charge you.</p></section><a class="button" href="index.php">Return home</a><?php endif; endPage(); ?>

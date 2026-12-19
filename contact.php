@@ -1,0 +1,1 @@
+<?php require 'common.php'; startPage('Contact'); ?><h1>Contact <span>Mission Control.</span></h1><p class="intro">For this classroom demonstration, use the booking request form to share questions or special requirements. No real travel is sold.</p><a class="button" href="application.php">Open booking request</a><?php endPage(); ?>
